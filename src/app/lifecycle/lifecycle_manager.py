@@ -11,11 +11,12 @@ from prometheus_client import CollectorRegistry
 from starlette.applications import Starlette
 
 from app.clients import RedisClient
-from app.config import MCP_SERVER_INSTRUCTIONS, MCP_SERVER_NAME, AppConfig
+from app.config import APP_NAME, MCP_SERVER_INSTRUCTIONS, MCP_SERVER_NAME, AppConfig
 from app.distribution import installed_app_version
 from app.http_routes import register_k8s_probes
 from app.logger import (
     LogManager,
+    ProcessIdentity,
     install_fastmcp_logging,
     install_uvicorn_access_logging,
     install_uvicorn_error_logging,
@@ -81,9 +82,9 @@ class LifecycleManager:
         Args:
             app_config: Fully validated configuration, built by the caller so that a bad
                 environment fails before anything is constructed.
-            logger_stream: Binary stream for the manager's log records. Production
-                omits it and records go to stdout. Tests pass a buffer so a failed
-                close can be read back.
+            logger_stream: Binary stream for the manager's log records. When omitted,
+                this manager passes ``sys.stdout.buffer``. ``LogManager`` does not
+                choose a stream. Tests pass a buffer so a failed close can be read back.
             prometheus_collector_registry: Collector for HTTP metrics and the lag
                 histogram. Production omits it and uses the process-wide registry.
                 Tests pass a private collector so they do not publish on that
@@ -93,9 +94,12 @@ class LifecycleManager:
         self._app_version: Final = installed_app_version()
         self._log_manager: Final = LogManager(
             app_config.logger,
-            env=app_config.ENV,
-            app_version=self._app_version,
-            stream=logger_stream,
+            ProcessIdentity(
+                env=app_config.ENV,
+                app_name=APP_NAME,
+                app_version=self._app_version,
+            ),
+            stream=logger_stream if logger_stream is not None else sys.stdout.buffer,
         )
         self._logger: Final = self._log_manager.get_child_logger(_LIFECYCLE_LOGGER_NAME)
         self._prometheus: Final = PrometheusManager(registry=prometheus_collector_registry)

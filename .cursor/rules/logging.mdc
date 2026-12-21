@@ -64,8 +64,8 @@ Never: `structlog.configure()`, `logging.getLogger(__name__)`, a module-level lo
 component constructing its own `LogManager`. `bound_contextvars` is allowed: it writes
 task-scoped fields such as `correlation_id`, `tenant_id`, and `user_id`, and the `with`
 block unbinds them. `configure()` is the process-wide pipeline setup that stays forbidden.
-Do not log `correlation_id`, `env`, `app`, `instance`, or `app.version` as call-site kwargs;
-the manager stamps them.
+Do not log `correlation_id`, `env`, `app`, `instance`, or `app.version` as call-site kwargs.
+Those live on `ProcessIdentity`, which the composition root builds and passes to `LogManager`.
 
 Uncaught errors are four `LogManager` children (`context` `uvicorn`, `asyncio`,
 `sys.excepthook`, and `fastmcp`), not a wrapper on every route. The uvicorn

@@ -48,7 +48,11 @@ Fixtures are the test composition root: construct dependencies and pass them in.
 monkeypatch.setattr(sys, "stdout", fake)
 
 # GOOD - inject the stream
-manager = LogManager(config, env=Environment.DEV, app_version="0.1.0", stream=io.BytesIO())
+manager = LogManager(
+    config,
+    ProcessIdentity(env=Environment.DEV, app_name=APP_NAME, app_version="0.1.0"),
+    stream=io.BytesIO(),
+)
 
 # BAD - private that belongs on __init__
 service._redis = fake_redis

@@ -11,7 +11,7 @@ In `src/app/` except `lifecycle/` and `main.py`: never construct `AppConfig`, cl
 
 MCP methods and custom HTTP routes are registered only through `register_<feature>`. See `registrator-funcs.mdc`.
 
-No module-level I/O objects, `structlog.configure()`, or defaulting collectors to the process-wide `REGISTRY`.
+No module-level I/O objects, `structlog.configure()`, or defaulting collectors to the process-wide `REGISTRY`. `LogManager` requires the stream and does not default it. When `logger_stream` is omitted, `LifecycleManager` passes `sys.stdout.buffer`.
 
 ```python
 # BAD - the service constructs its dependency

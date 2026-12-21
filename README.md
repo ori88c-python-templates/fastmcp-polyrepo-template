@@ -163,15 +163,15 @@ That line has no `correlation_id`: it is process startup, not a request. The key
 
 - `context` — the component (`get_child_logger` name, a route's `name=`, or a bridge such as `uvicorn`)
 - `env` — `local` / `dev` / `staging` / `prod`
-- `app` — fixed `APP_NAME`, not an env var
-- `instance` — hostname of this process
-- `app.version` — installed distribution version, injected by the composition root
+- `app` — `ProcessIdentity.app_name`. Production passes the fixed `APP_NAME`, not an env var
+- `instance` — host name, filled by `ProcessIdentity` when the caller omits it
+- `app.version` — filled by `ProcessIdentity` when omitted, or the version the composition root already resolved
 - `level`, `ts` (UTC, `Z` suffix), `msg`
 
 An HTTP line also carries `correlation_id`, bound by `CorrelationIdMiddleware` so the route,
 service, and client share it.
 
-`LogManager` receives a `LoggerConfig` and hands out children through `get_child_logger(name)`.
+`LogManager` receives a `LoggerConfig` and a `ProcessIdentity`, and hands out children through `get_child_logger(name)`.
 Components take a logger in `__init__` and never call a global one.
 
 Uncaught `asyncio`, Starlette `Exception`, and `sys.excepthook` paths, plus the

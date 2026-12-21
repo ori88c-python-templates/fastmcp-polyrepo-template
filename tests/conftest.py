@@ -12,8 +12,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from app.config import Environment, LoggerConfig
-from app.logger import LogManager
+from app.config import APP_NAME, Environment, LoggerConfig
+from app.logger import LogManager, ProcessIdentity
 
 if TYPE_CHECKING:
     from tests.throwaway_stores import ThrowawayStores
@@ -30,22 +30,34 @@ def sink() -> BytesIO:
 
 
 @pytest.fixture
-def log_manager(sink: BytesIO) -> LogManager:
+def process_identity() -> ProcessIdentity:
+    """Provide a stable identity that does not depend on this machine.
+
+    Returns:
+        Identity with a fixed host and version, so records do not follow the
+        installed package or the host name.
+    """
+    return ProcessIdentity(
+        env=Environment.DEV,
+        app_name=APP_NAME,
+        app_version="0.1.0",
+        instance="test-host",
+    )
+
+
+@pytest.fixture
+def log_manager(sink: BytesIO, process_identity: ProcessIdentity) -> LogManager:
     """Provide a LogManager that writes to ``sink``.
 
     Args:
         sink: Buffer every record is written to. Tests that inspect logs request
             this fixture; tests that do not can ignore it.
+        process_identity: Identity stamped on every record this manager writes.
 
     Returns:
         A manager whose records tests can ignore or inspect without touching stdout.
     """
-    return LogManager(
-        LoggerConfig(),
-        env=Environment.DEV,
-        app_version="0.1.0",
-        stream=sink,
-    )
+    return LogManager(LoggerConfig(), process_identity, stream=sink)
 
 
 @pytest.fixture(scope="session")
