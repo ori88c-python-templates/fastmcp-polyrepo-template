@@ -7,14 +7,14 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.14"
 dependencies = [
-    "fastmcp~=4.2.6",
+    "fastmcp~=4.2.10",
     "pydantic~=2.14.4",
-    "pydantic-settings~=2.16.3",
-    "redis~=8.2.0",
+    "pydantic-settings~=2.16.4",
+    "redis~=8.2.1",
     "structlog~=26.1.0",
-    "uvicorn[standard]~=0.54.0",
-    "prometheus-fastapi-instrumentator~=8.1.0",
-    "prometheus-client~=0.26.0",
+    "uvicorn[standard]~=0.58.0",
+    "prometheus-fastapi-instrumentator~=8.1.1",
+    "prometheus-client~=0.27.0",
 ]
 
 [project.urls]
@@ -27,13 +27,13 @@ app = "app.main:main"
 
 [dependency-groups]
 dev = [
-    "httpx~=0.28.1",
-    "import-linter~=2.17.0",
+    "httpx~=0.29.0",
+    "import-linter~=2.18.0",
     "pre-commit~=4.7.0",
     "pyright~=1.1.414",
     "pytest~=9.2.0",
     "pytest-asyncio~=1.5.0",
-    "ruff~=0.17.6",
+    "ruff~=0.17.8",
     "testcontainers~=4.15.0",
 ]
 

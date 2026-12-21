@@ -71,7 +71,7 @@ def app(app_config: AppConfig) -> Starlette:
 async def client(app: Starlette) -> AsyncGenerator[AsyncClient]:
     """Start the app lifespan once and yield an HTTP client.
 
-    httpx 0.28's ``ASGITransport`` does not run lifespan, so this fixture
+    httpx's ``ASGITransport`` does not run lifespan, so this fixture
     enters ``lifespan_context`` itself. FastMCP's session manager uses an
     anyio cancel scope that must be exited by the task that entered it.
     pytest-asyncio finalizes this generator on another task, so the scope
